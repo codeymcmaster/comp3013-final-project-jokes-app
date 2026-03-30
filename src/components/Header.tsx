@@ -1,0 +1,84 @@
+import { Link } from "@tanstack/react-router";
+import { authClient } from "#/lib/auth-client";
+
+export default function Header() {
+  const { data: session } = authClient.useSession();
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-(--line) bg-(--header-bg) px-4 backdrop-blur-lg">
+      <nav className="page-wrap flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:py-4">
+
+        {/* logo  home link */}
+        <h2 className="m-0 shrink-0 text-base font-semibold tracking-tight">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-full border border-(--chip-line) bg-(--chip-bg) px-3 py-1.5 text-sm text-(--ink) no-underline shadow-[0_8px_24px_rgba(0,0,0,0.12)] sm:px-4 sm:py-2"
+          >
+            <span className="h-2 w-2 rounded-full bg-[linear-gradient(90deg,#6b8f6f,#8faa8f)]" />
+            DevJokes
+          </Link>
+        </h2>
+
+        {/* navigation links */}
+        <div className="order-3 flex w-full flex-wrap items-center gap-x-4 gap-y-1 pb-1 text-sm font-semibold sm:order-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:pb-0">
+          <Link
+            to="/"
+            className="nav-link"
+            activeProps={{ className: "nav-link is-active" }}
+          >
+            Home
+          </Link>
+          
+          {/*Add joke: only clickable if user is logged in */}
+          {session ? (
+            <Link
+              to="/add-joke"
+              className="nav-link"
+              activeProps={{ className: "nav-link is-active" }}
+            >
+              Add joke
+            </Link>
+          ) : (
+            //if user not logged in show disabled text instead
+            <span
+              className="cursor-not-allowed text-(--ink-soft) opacity-60"
+              title="Sign in to add a joke"
+            >
+              Add joke
+            </span>
+          )}
+
+          {/* Log out button or Log in link */}
+          {session ? (
+            <button
+              type="button"
+              className="nav-link cursor-pointer border-0 bg-transparent p-0 font-[inherit]"
+              onClick={() => authClient.signOut()}
+            >
+              Log out
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="nav-link"
+              activeProps={{ className: "nav-link is-active" }}
+            >
+              Log in
+            </Link>
+          )}
+
+          {/* register link: only shown if user not logged in */}
+          {!session && (
+            <Link
+              to="/register"
+              className="nav-link"
+              activeProps={{ className: "nav-link is-active" }}
+            >
+              Register
+            </Link>
+          )}
+        </div>
+      </nav>
+    </header>
+  );
+}
